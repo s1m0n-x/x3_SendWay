@@ -1,0 +1,11 @@
+*.min.qml
+*.vescpkg
+__pycache__/
+*.pyc
+SOURCES.md
+AUDIT_AND_OPTIMIZATION.md
+build_vescpkg.bat
+tools/
+native/sdk/
+native/*.so
+native/*.elf
