@@ -152,7 +152,7 @@ Rectangle {
     property int    cfgBmsMode: 0
     property bool   cfgExtAdc: true
     property bool   cfgDisableProfSw: false
-    property int    cfgCruiseMode: 1
+    property int    cfgCruiseMode: 0
     property real   cfgCanTimeout: 0.5
 
     readonly property bool isCustomCombo: (cfgUnlockFlags & 16) !== 0
@@ -1500,13 +1500,39 @@ Rectangle {
                                         tr("Über Display / App", "Via Display / App"),
                                         tr("Auto (5s Gas halten)", "Auto (5s steady gas)")
                                     ]
-                                    currentIndex: cfgRev >= 0 ? cfgCruiseMode : 1
-                                    onActivated: { cfgCruiseMode = currentIndex; lispDirty = true; }
+                                    currentIndex: cfgRev >= 0 ? cfgCruiseMode : 0
+                                    onActivated: {
+                                        var wasOff = (cfgCruiseMode === 0);
+                                        cfgCruiseMode = currentIndex;
+                                        lispDirty = true;
+                                        if (wasOff && currentIndex > 0) {
+                                            showInfo(
+                                                tr("⚠ Warnung: Tempomat aktivieren", "⚠ Warning: Enabling Cruise Control"),
+                                                tr("Der Tempomat (über Display/App oder Auto) ist experimentell und noch nicht vollständig auf echter Hardware getestet.\n\n• Erfordert aktiven „CC Button“ unter App Settings → ADC.\n• Nur aktivieren, wenn die sofortige Brems-Abschaltung zuverlässig geprüft wurde.\n• Bitte immer zuerst mit angehobenem Rad testen!",
+                                                   "Cruise Control (Via Display/App or Auto) is experimental and pending full live hardware verification.\n\n• Requires 'CC Button' enabled under App Settings → ADC.\n• Only enable after verifying immediate brake cutoff works reliably.\n• Always test with lifted wheels first!")
+                                            );
+                                        }
+                                    }
                                 }
                                 Rectangle {
                                     width: 17; height: 17; radius: 9; color: cElev; border.color: cBorderStr
                                     Text { anchors.centerIn: parent; text: "?"; color: cAccent; font.pixelSize: 10; font.bold: true }
-                                    MouseArea { anchors.fill: parent; onClicked: showInfo(tr("Tempomat (Cruise Control)", "Cruise Control"), tr("• Aus: Ignoriert Tempomat komplett.\n• Über Display / App: Akzeptiert Tempomat-Signale vom X3-Display (falls in der Ninebot-App aktiv).\n• Auto (5s Gas halten): Unabhängiger VESC-Tempomat — auch wenn die Ninebot-App keinen Tempomat anbietet! Bei ≥ 5 km/h Gas 5 Sekunden konstant halten aktiviert Tempomat + Icon; Bremse oder erneutes Gas antippen beendet ihn sofort.\n\nHinweis: Im VESC Tool unter App Settings → ADC muss „CC Button“ aktiv sein.", "• Off: Completely ignores cruise control.\n• Via Display / App: Accepts cruise requests from the X3 display (if enabled in the Ninebot app).\n• Auto (5s steady gas): Standalone VESC cruise control — works even if the Ninebot app hides cruise! Holding throttle steady for 5s above 5 km/h engages cruise + icon; brake or tapping throttle again disengages immediately.\n\nNote: Requires 'CC Button' enabled in VESC Tool → App Settings → ADC.")) }
+                                    MouseArea { anchors.fill: parent; onClicked: showInfo(tr("Tempomat (Cruise Control)", "Cruise Control"), tr("• Aus (Standard): Ignoriert Tempomat komplett — egal was das Display/App sendet.\n• Über Display / App: Akzeptiert Tempomat-Signale vom X3-Display (falls in der Ninebot-App aktiv).\n• Auto (5s Gas halten): Unabhängiger VESC-Tempomat — auch wenn die Ninebot-App keinen Tempomat anbietet! Bei ≥ 5 km/h Gas 5 Sekunden konstant halten aktiviert Tempomat + Icon; Bremse oder erneutes Gas antippen beendet ihn sofort.\n\nHinweis: Im VESC Tool unter App Settings → ADC muss „CC Button“ aktiv sein.", "• Off (default): Completely ignores cruise control regardless of display/app signals.\n• Via Display / App: Accepts cruise requests from the X3 display (if enabled in the Ninebot app).\n• Auto (5s steady gas): Standalone VESC cruise control — works even if the Ninebot app hides cruise! Holding throttle steady for 5s above 5 km/h engages cruise + icon; brake or tapping throttle again disengages immediately.\n\nNote: Requires 'CC Button' enabled in VESC Tool → App Settings → ADC.")) }
+                                }
+                            }
+
+                            Rectangle {
+                                visible: cfgCruiseMode > 0
+                                Layout.fillWidth: true; radius: 5; clip: true
+                                color: "#22ef4444"; border.color: "#66ef4444"
+                                implicitHeight: hCruiseWarn.implicitHeight + 10
+                                Rectangle { width: 3; anchors.left: parent.left; anchors.top: parent.top; anchors.bottom: parent.bottom; color: cDanger }
+                                Text {
+                                    id: hCruiseWarn; anchors.left: parent.left; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
+                                    anchors.leftMargin: 9; anchors.rightMargin: 7
+                                    wrapMode: Text.WordWrap; font.pixelSize: 11; color: cDangerText
+                                    text: tr("⚠ Tempomat aktiv (experimentell): Vor der Fahrt mit angehobenem Rad testen und sofortige Brems-Abschaltung prüfen!",
+                                             "⚠ Cruise Control enabled (experimental): Test with lifted wheels first and verify immediate brake cutoff before riding!")
                                 }
                             }
 

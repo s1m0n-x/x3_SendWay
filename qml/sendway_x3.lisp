@@ -39,7 +39,7 @@
 ;;; [0]=0x12 hdr, [1]=dual(0), [2]=slave-id(0)
 ;;; [3]=unlock-flags: bit0=trig(0=Brk,1=Hrn), bit1=precond, bits2..3=speed-gate(0=any,2=standstill,3=window), bit4=custom-combo
 ;;; [4]=seq-len(5), [5..6]=0x03B9 (E-D-S-D-S), [7..8]=50 (0.50s hold-exit)
-;;; [9]=x3-flags(0x29 bypass-warn + ext-adc + cruise-enable), [10]=can-timeout-ds(5=500ms), [11]=hold-thresh-ds(5=500ms)
+;;; [9]=x3-flags(0x09 bypass-warn + ext-adc, cruise OFF), [10]=can-timeout-ds(5=500ms), [11]=hold-thresh-ds(5=500ms)
 ;;; [12..19]=kmh (Standard: W 6, E 15, D 20, S 22 | S-Mode: W 10, E 25, D 45, S 75)
 ;;; [20..27]=rear A (Standard: 25,40,60,75 | S-Mode: 35,65,90,120)
 ;;; [28..35]=front A (Standard: 20,35,50,65 | S-Mode: 30,55,80,100)
@@ -49,7 +49,7 @@
 (define cfg-def [
     0x12 0 0 8
     5 0x03 0xB9 0x00 0x32
-    0x29 5 5
+    0x09 5 5
     6 15 20 22 10 25 45 75
     25 40 60 75 35 65 90 120
     20 35 50 65 30 55 80 100
