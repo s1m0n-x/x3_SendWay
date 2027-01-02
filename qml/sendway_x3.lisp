@@ -820,7 +820,7 @@
     (loopwhile t {
         ; 50 Hz Heartbeat to independent native C watchdog (300 ms fail-safe, mitigates vedderb/bldc#974)
         (if (= wd-ok 1)
-            (wd-kick (if (= (x3-flg 8) 0) 1 0) (if (has-slave) (c-u8 2) 0) (if (= (su 9) 0) 1 0))
+            (ext-wd-kick (if (= (x3-flg 8) 0) 1 0) (if (has-slave) (c-u8 2) 0) (if (= (su 9) 0) 1 0))
         )
 
         ; CAN 0x100 Safety Timeout -> zero throttle/brake/cruise overrides (dirty-only)
